@@ -6,8 +6,9 @@ import partC from './part-c.md?raw'
 
 export const PARTS = [
   { id: 'ក', title: 'ផ្នែក ក · អ្នកជួល', roles: ['tenant', 'owner', 'staff', 'viewer'], load: async () => partA },
-  { id: 'ខ', title: 'ផ្នែក ខ · ម្ចាស់ផ្ទះ', roles: ['owner', 'staff', 'viewer'], load: async () => partB },
-  { id: 'គ', title: 'ផ្នែក គ · បុគ្គលិក និងអ្នកមើល', roles: ['owner', 'staff', 'viewer'], load: async () => partC },
+  // Staff and viewer see part ក only; parts ខ and គ are for the owner
+  { id: 'ខ', title: 'ផ្នែក ខ · ម្ចាស់ផ្ទះ', roles: ['owner'], load: async () => partB },
+  { id: 'គ', title: 'ផ្នែក គ · បុគ្គលិក និងអ្នកមើល', roles: ['owner'], load: async () => partC },
   // Technical part: owner only, and loaded only when the owner opens it
   { id: 'ឃ', title: 'ផ្នែក ឃ · បច្ចេកទេស', roles: ['owner'], load: async () => (await import('./part-d.md?raw')).default },
 ]
@@ -22,6 +23,9 @@ export function splitChapters(markdown) {
 }
 
 export const partsFor = (role) => PARTS.filter((p) => p.roles.includes(role))
+
+// Does this role see chapter id (e.g. 'ខ.5')?
+export const canSeeChapter = (role, id) => partsFor(role).some((p) => id.startsWith(p.id + '.'))
 
 // Which chapter the ❓ next to a page title opens
 export const CHAPTER_FOR_ROUTE = {

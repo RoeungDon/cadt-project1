@@ -74,7 +74,7 @@ import { useAuthStore } from '@/stores/auth'
 import { useBadgeStore } from '@/stores/badges'
 import { dayName, lang, t } from '@/i18n'
 import LangSwitch from '@/components/common/LangSwitch.vue'
-import { CHAPTER_FOR_ROUTE } from '@/help'
+import { CHAPTER_FOR_ROUTE, canSeeChapter } from '@/help'
 
 const auth = useAuthStore()
 const badges = useBadgeStore()
@@ -82,7 +82,11 @@ const route = useRoute()
 const router = useRouter()
 
 // ❓ next to the page title opens the help chapter for this page
-const helpChapter = computed(() => CHAPTER_FOR_ROUTE[String(route.name)] ?? null)
+// The ❓ shows only when this role can open that chapter
+const helpChapter = computed(() => {
+  const id = CHAPTER_FOR_ROUTE[String(route.name)]
+  return id && canSeeChapter(auth.user?.role, id) ? id : null
+})
 
 const bellOpen = ref(false)
 const userOpen = ref(false)
