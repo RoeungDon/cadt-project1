@@ -102,6 +102,8 @@ class TwoFactorController extends Controller
         }
 
         $this->turnOff($user);
+        // A reset usually means a lost phone: log that person out of the app too
+        $user->tokens()->delete();
 
         return response()->json(['message' => 'Two-step login is off for this person. They can turn it on again.']);
     }

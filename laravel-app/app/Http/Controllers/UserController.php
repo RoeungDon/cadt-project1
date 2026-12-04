@@ -78,6 +78,8 @@ class UserController extends Controller
         ]);
 
         $user->update(['password' => $data['password']]);
+        // Phones logged in to the app must log in again with the new password
+        $user->tokens()->delete();
 
         return response()->json(['message' => 'Password changed.', 'data' => $this->present($user)]);
     }

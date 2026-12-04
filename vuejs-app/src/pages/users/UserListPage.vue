@@ -25,6 +25,11 @@
             <i class="fas fa-qrcode mr-1"></i> {{ t('Tenant QR logins') }}
           </a>
         </li>
+        <li class="nav-item">
+          <a class="nav-link" :class="{ active: tab === 'devices' }" href="#" @click.prevent="tab = 'devices'">
+            <i class="fas fa-mobile-alt mr-1"></i> {{ t('Phone app') }}
+          </a>
+        </li>
       </ul>
 
       <div v-if="error" class="alert alert-danger">{{ error }}</div>
@@ -66,6 +71,36 @@
                 </td>
               </tr>
               <tr v-if="!loading && users.length === 0"><td colspan="6" class="text-center text-muted py-4">{{ t('No logins yet.') }}</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div v-if="loading" class="overlay"><i class="fas fa-2x fa-sync-alt fa-spin"></i></div>
+      </div>
+
+      <!-- Phones logged in to the RTR Room app -->
+      <div v-else-if="tab === 'devices'" class="card">
+        <div class="card-header small text-muted">
+          <i class="fas fa-info-circle mr-1"></i>
+          {{ t('Phones logged in to the RTR Room app. Owner, staff and viewers: 30 days. Tenants scan their login card: 90 days, and a new card logs the old phone out. A lost phone: log it out here.') }}
+        </div>
+        <div class="card-body p-0 table-responsive">
+          <table class="table table-hover mb-0">
+            <thead>
+              <tr><th>{{ t('Phone') }}</th><th>{{ t('Login') }}</th><th>{{ t('Last used') }}</th><th>{{ t('Ends') }}</th><th class="text-right">{{ t('Actions') }}</th></tr>
+            </thead>
+            <tbody>
+              <tr v-for="row in devices" :key="row.id">
+                <td><i class="fas fa-mobile-alt text-muted mr-1"></i> <span class="font-weight-bold">{{ row.device_name }}</span></td>
+                <td>{{ row.user_name }} <span class="badge ml-1" :class="roleBadge(row.role)">{{ roleLabel(row.role) }}</span><span v-if="row.room_number" class="small text-muted"> · {{ row.room_number }}</span></td>
+                <td class="small">{{ when(row.last_used_at) }}</td>
+                <td class="small">{{ when(row.expires_at) }}</td>
+                <td class="text-right">
+                  <button class="btn btn-sm btn-outline-danger" :disabled="busy" @click="revokeDevice(row)">
+                    <i class="fas fa-sign-out-alt mr-1"></i> {{ t('Log out') }}
+                  </button>
+                </td>
+              </tr>
+              <tr v-if="!loading && devices.length === 0"><td colspan="5" class="text-center text-muted py-4">{{ t('No phone is logged in to the app.') }}</td></tr>
             </tbody>
           </table>
         </div>
@@ -227,6 +262,7 @@ const TENANT_STATUS = {
 const tab = ref('staff')
 const users = ref([])
 const tenantLogins = ref([])
+const devices = ref([])
 const loading = ref(false)
 const busy = ref(false)
 const error = ref('')
@@ -242,12 +278,25 @@ async function load() {
   error.value = ''
   try {
     if (tab.value === 'staff') users.value = await userService.list()
+    else if (tab.value === 'devices') devices.value = await userService.devices()
     else tenantLogins.value = await userService.tenantLogins()
   } catch (e) {
     error.value = e.response?.data?.message ?? t('Could not load the logins.')
   } finally {
     loading.value = false
   }
+}
+
+// ISO time from the API → "18/11/2026 09:35" on this computer's clock
+const when = (iso) => (iso ? new Date(iso).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' }) : '-')
+
+async function revokeDevice(row) {
+  const confirmed = await confirmAction({
+    title: t('Log this phone out?'),
+    text: `${row.device_name} · ${row.user_name}`,
+    confirmText: t('Yes, log out'),
+  })
+  if (confirmed) await run(() => userService.revokeDevice(row.id))
 }
 
 watch(tab, load)

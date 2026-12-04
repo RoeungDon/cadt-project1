@@ -10,6 +10,7 @@ use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\MainMeterController;
 use App\Http\Controllers\MaintenanceController;
 use App\Http\Controllers\MeterReadingController;
+use App\Http\Controllers\MobileAuthController;
 use App\Http\Controllers\PaymentProofController;
 use App\Http\Controllers\PortalController;
 use App\Http\Controllers\PrivateFileController;
@@ -27,6 +28,11 @@ Route::post('login', [AuthController::class, 'login'])->middleware(['throttle:5,
 Route::post('login/qr', [AuthController::class, 'loginWithQr'])->middleware(['throttle:5,1', 'log.activity']);
 Route::post('login/two-factor', [AuthController::class, 'loginTwoFactor'])->middleware(['throttle:5,1', 'log.activity']);
 
+// Phone app login (owner, staff, viewer): a bearer token for 30 days
+Route::post('mobile/login', [MobileAuthController::class, 'login'])->middleware(['throttle:5,1', 'log.activity']);
+Route::post('mobile/login/two-factor', [MobileAuthController::class, 'loginTwoFactor'])->middleware(['throttle:5,1', 'log.activity']);
+Route::post('mobile/tenant-login', [MobileAuthController::class, 'tenantLogin'])->middleware(['throttle:5,1', 'log.activity']);
+
 // Private documents and photos: only signed links that have not expired open (see App\Support\PrivateFile)
 Route::get('files/{path}', PrivateFileController::class)
     ->where('path', '.*')
@@ -37,6 +43,7 @@ Route::get('files/{path}', PrivateFileController::class)
 Route::middleware(['auth:sanctum', 'role:owner,staff,viewer,tenant', 'log.activity'])->group(function () {
     Route::get('me', [AuthController::class, 'me']);
     Route::post('logout', [AuthController::class, 'logout']);
+    Route::post('mobile/logout', [MobileAuthController::class, 'logout']);
 
     // ---------- Tenant portal: only their own data ----------
     Route::middleware('role:tenant')->prefix('portal')->group(function () {
@@ -196,5 +203,7 @@ Route::middleware(['auth:sanctum', 'role:owner,staff,viewer,tenant', 'log.activi
         Route::get('tenant-logins', [UserController::class, 'tenantLogins']);
         Route::post('tenants/{tenant}/login-card', [UserController::class, 'issueTenantCard']);
         Route::post('tenants/{tenant}/login/disable', [UserController::class, 'disableTenantLogin']);
+        Route::get('mobile-devices', [MobileAuthController::class, 'devices']);
+        Route::delete('mobile-devices/{id}', [MobileAuthController::class, 'revoke'])->whereNumber('id');
     });
 });

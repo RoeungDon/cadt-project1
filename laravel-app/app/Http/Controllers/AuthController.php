@@ -94,7 +94,19 @@ class AuthController extends Controller
             'phone' => ['required', 'string', 'max:30'],
         ]);
 
-        $user = User::where('qr_token_hash', User::hashQrToken($data['token']))
+        $user = self::qrTenant($data['token'], $data['phone']);
+        Auth::guard('web')->login($user);
+
+        return $this->loggedIn($request, $user);
+    }
+
+    /**
+     * The tenant on this login card, when the phone number matches.
+     * Used by the web QR login and by the phone app. Wrong numbers count towards locking the card.
+     */
+    public static function qrTenant(string $token, string $phone): User
+    {
+        $user = User::where('qr_token_hash', User::hashQrToken($token))
             ->where('role', 'tenant')
             ->where('is_active', true)
             ->first();
@@ -115,7 +127,7 @@ class AuthController extends Controller
         // The phone number saved for this tenant
         $expected = User::normalizePhone((string) $user->tenant?->phone);
 
-        if ($expected === '' || ! hash_equals($expected, User::normalizePhone($data['phone']))) {
+        if ($expected === '' || ! hash_equals($expected, User::normalizePhone($phone))) {
             $attempts = $user->qr_failed_attempts + 1;
             $user->forceFill([
                 'qr_failed_attempts' => $attempts,
@@ -132,9 +144,8 @@ class AuthController extends Controller
         }
 
         $user->forceFill(['qr_failed_attempts' => 0])->save();
-        Auth::guard('web')->login($user);
 
-        return $this->loggedIn($request, $user);
+        return $user;
     }
 
     // POST /api/logout
@@ -168,6 +179,8 @@ class AuthController extends Controller
         }
 
         $user->update(['password' => $data['password']]);
+        // Phones logged in to the app must log in again with the new password
+        $user->tokens()->delete();
 
         return response()->json(['message' => 'Password changed.']);
     }
@@ -180,7 +193,7 @@ class AuthController extends Controller
         return response()->json(['data' => $this->present($user)]);
     }
 
-    private function present(User $user): array
+    public static function present(User $user): array
     {
         $tenant = $user->isTenant() ? $user->tenant?->load('room') : null;
 

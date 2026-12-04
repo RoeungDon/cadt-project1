@@ -19,4 +19,7 @@ export const userService = {
   tenantLogins: () => http.get('/tenant-logins').then((res) => res.data.data),
   issueCard: (tenantId) => http.post(`/tenants/${tenantId}/login-card`).then((res) => res.data),
   disableTenant: (tenantId) => http.post(`/tenants/${tenantId}/login/disable`).then((res) => res.data),
+
+  devices: () => http.get('/mobile-devices').then((res) => res.data.data),
+  revokeDevice: (id) => http.delete(`/mobile-devices/${id}`).then((res) => res.data),
 }

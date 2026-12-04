@@ -893,4 +893,13 @@ export default {
   "Pick a chapter on the left or search. All pictures use made-up demo data.": "ជ្រើសជំពូកនៅខាងឆ្វេង ឬស្វែងរក។ រូបថតទាំងអស់ប្រើទិន្នន័យសាកល្បងក្លែងក្លាយ។",
   "Search, e.g. meter": "ស្វែងរក ឧ. កុងទ័រ",
   "Help": "ជំនួយ",
+  "Phone app": "App ទូរស័ព្ទ",
+  "Phones logged in to the RTR Room app. Owner, staff and viewers: 30 days. Tenants scan their login card: 90 days, and a new card logs the old phone out. A lost phone: log it out here.": "ទូរស័ព្ទដែលបានចូល App RTR Room។ ម្ចាស់ផ្ទះ បុគ្គលិក អ្នកមើល៖ ៣០ ថ្ងៃ។ អ្នកជួលស្កេនកាតចូលប្រើ៖ ៩០ ថ្ងៃ ហើយកាតថ្មីធ្វើឲ្យទូរស័ព្ទចាស់ចេញ។ ទូរស័ព្ទបាត់៖ ចុចចេញនៅទីនេះ។",
+  "Last used": "ប្រើចុងក្រោយ",
+  "Ends": "ផុតកំណត់",
+  "Log out": "ចេញ",
+  "No phone is logged in to the app.": "គ្មានទូរស័ព្ទណាចូល App ទេ។",
+  "Log this phone out?": "ចេញពីទូរស័ព្ទនេះ?",
+  "Yes, log out": "បាទ/ចាស ចេញ",
+  "The phone is logged out of the app.": "ទូរស័ព្ទបានចេញពី App ហើយ។",
 }

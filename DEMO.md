@@ -2,7 +2,8 @@
 
 A copy of the RTR Room rental management system (Laravel 13 + Vue 3 + AdminLTE + Docker),
 filled with **made-up demo data only**. Every name, phone, ID card, account and amount is invented.
-This is project 1 (the web system). The tenant phone app (Flutter) is project 2 and is not in this repo.
+This is project 1 (the web system). The tenant phone app (Flutter) is project 2, in its own repo [cadt-project1-mobile](https://github.com/RoeungDon/cadt-project1-mobile) (folder `~/Projects/cadt-project1-mobile`);
+it logs in through `POST /api/mobile/tenant-login` (card code + phone → token) and reads `/api/portal/*`.
 
 Class slides and diagrams (Khmer, Mermaid): [`docs/`](docs/README.md) — scope, use cases, architecture, ERD, flows and a 10-minute demo script.
 
