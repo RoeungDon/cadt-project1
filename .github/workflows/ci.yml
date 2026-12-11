@@ -1,67 +1,162 @@
-# Runs the tests and a build on GitHub for every push, so a broken change shows a red mark at once.
-# Uses only test data (an empty SQLite database in memory); no secrets or tenant data are needed.
+# CI for cadt-project1: tests, build and security checks on every push and pull request.
+# Uses only test data (an empty SQLite database in memory). No secrets, no tenant data.
 name: CI
 
 on:
   push:
     branches: [master, main]
   pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 1 * * 1'   # every Monday 08:00 Phnom Penh: new security problems in old packages
 
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  laravel:
-    name: Laravel tests
+  # 1. Files that must never be in a public repo
+  forbidden-files:
+    name: Security · forbidden files
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: No .env, database, certificates, keys or private tenant files
+        run: |
+          bad=$(git ls-files | grep -E \
+            -e '(^|/)\.env$' -e '(^|/)\.env\.(local|production|testing)$' \
+            -e '\.sqlite$' -e '\.sql$' -e '\.sql\.gz$' \
+            -e '^docker/caddy/certs/' \
+            -e '\.(pem|key|p12|pfx)$' -e '(^|/)id_(rsa|ed25519)' \
+            -e '(^|/)storage/app/private/.+' \
+            -e '(^|/)storage/app/public/.+\.(jpg|jpeg|png|pdf)$' \
+            | grep -v -E '\.gitignore$' || true)
+          if [ -n "$bad" ]; then
+            echo "::error::These files must not be in Git:"; echo "$bad"; exit 1
+          fi
+          echo "OK: no forbidden files"
+      - name: .env.example has no real secrets and debug is off
+        run: |
+          f=laravel-app/.env.example
+          [ -f "$f" ] || { echo "::warning::$f not found"; exit 0; }
+          if grep -E '^(APP_KEY=base64:|DB_PASSWORD=.+|MAIL_PASSWORD=.+|AWS_SECRET_ACCESS_KEY=.+)' "$f"; then
+            echo "::error::$f holds a real key or password"; exit 1
+          fi
+          if grep -E '^APP_DEBUG=true' "$f"; then
+            echo "::warning::APP_DEBUG=true in $f: production must use false"
+          fi
+
+  # 2. Passwords, tokens or keys anywhere in the Git history
+  secrets:
+    name: Security · secret scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # 3. Laravel tests (login, 2FA, roles, private files, payments ...)
+  laravel:
+    name: Laravel tests + audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: laravel-app
+    env:
+      APP_ENV: testing
+      DB_CONNECTION: sqlite
+      DB_DATABASE: ':memory:'
+      SESSION_DRIVER: array
+      CACHE_STORE: array
+      QUEUE_CONNECTION: sync
+      MAIL_MAILER: array
     steps:
       - uses: actions/checkout@v4
-
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
-          extensions: mbstring, pdo_sqlite, sqlite3, bcmath, intl, gd, zip
+          extensions: mbstring, dom, fileinfo, pdo_sqlite, sqlite3, bcmath, intl, gd, zip
+          tools: composer:v2
           coverage: none
-
       - name: Install packages
         run: composer install --no-interaction --prefer-dist --no-progress
-
       - name: Prepare .env
         run: |
           cp .env.example .env
           php artisan key:generate
-
-      - name: Run tests
+      - name: Security tests (auth, 2FA, roles, private files, payments)
+        run: php artisan test --filter='TwoFactor|Login|Auth|Role|Permission|Private|Payment|Portal|Token'
+      - name: All tests
         run: php artisan test
+      - name: Known security problems in PHP packages
+        run: composer audit --locked
 
-      - name: Check packages for known security problems
-        run: composer audit
-        continue-on-error: true
-
+  # 4. Vue build + npm audit
   vue:
-    name: Vue build
+    name: Vue build + audit
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     defaults:
       run:
         working-directory: vuejs-app
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: npm
           cache-dependency-path: vuejs-app/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - name: Known security problems in npm packages (production, high+)
+        run: npm audit --omit=dev --audit-level=high
 
-      - name: Install packages
-        run: npm ci
+  # 5. Code scan for JavaScript/Vue (XSS, unsafe code ...)
+  codeql:
+    name: Security · CodeQL
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: github/codeql-action/init@v3
+        with:
+          languages: javascript-typescript
+          queries: security-extended
+      - uses: github/codeql-action/analyze@v3
 
-      - name: Build
-        run: npm run build
+  # 6. Dockerfiles, docker-compose and config mistakes (root user, open ports ...)
+  config-scan:
+    name: Security · Docker/config scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: config
+          scan-ref: .
+          severity: HIGH,CRITICAL
+          exit-code: '1'
 
-      - name: Check packages for known security problems
-        run: npm audit --audit-level=high
-        continue-on-error: true
+  # 7. New packages in a pull request with known problems
+  dependency-review:
+    name: Security · dependency review
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/dependency-review-action@v4
+        with:
+          fail-on-severity: high
