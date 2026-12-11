@@ -1,7 +1,7 @@
 FROM php:8.3-cli
 
 # PHP extensions required by Laravel + MySQL; GD for images (tests make fake pictures with it)
-RUN apt-get update && apt-get install -y \
+RUN apt-get update && apt-get install -y --no-install-recommends \
         git unzip libzip-dev libonig-dev libpng-dev libjpeg62-turbo-dev libfreetype6-dev \
     && docker-php-ext-configure gd --with-jpeg --with-freetype \
     && docker-php-ext-install pdo_mysql mbstring zip bcmath gd \
