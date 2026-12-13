@@ -1,0 +1,6 @@
+# Trivy findings accepted on purpose. Each line says why.
+# The two Docker images are for development on the owner's computer only (artisan serve, npm run dev),
+# bound to 127.0.0.1 and never put on the Internet. They run as root so they can write the mounted code folder.
+# A production image must use a non-root USER.
+AVD-DS-0002
+DS002

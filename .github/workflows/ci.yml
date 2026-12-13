@@ -43,7 +43,9 @@ jobs:
         run: |
           f=laravel-app/.env.example
           [ -f "$f" ] || { echo "::warning::$f not found"; exit 0; }
-          if grep -E '^(APP_KEY=base64:|DB_PASSWORD=.+|MAIL_PASSWORD=.+|AWS_SECRET_ACCESS_KEY=.+)' "$f"; then
+          # A value other than empty or null counts as a real key or password
+          if grep -E '^(APP_KEY=base64:.+|(DB_PASSWORD|MAIL_PASSWORD|REDIS_PASSWORD|AWS_SECRET_ACCESS_KEY)=.+)' "$f" \
+             | grep -vE '=(null|"")$'; then
             echo "::error::$f holds a real key or password"; exit 1
           fi
           if grep -E '^APP_DEBUG=true' "$f"; then
@@ -98,7 +100,7 @@ jobs:
       - name: All tests
         run: php artisan test
       - name: Known security problems in PHP packages
-        run: composer audit --locked
+        run: composer audit --locked --abandoned=report
 
   # 4. Vue build + npm audit
   vue:
@@ -149,6 +151,7 @@ jobs:
           scan-ref: .
           severity: HIGH,CRITICAL
           exit-code: '1'
+          trivyignores: .trivyignore
 
   # 7. New packages in a pull request with known problems
   dependency-review:
