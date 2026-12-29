@@ -42,7 +42,7 @@ docker compose exec laravel php artisan storage:link
 docker compose exec laravel php artisan rtr:demo
 ```
 
-5. បើក `http://127.0.0.1:5176` ហើយចូលដោយគណនីសាកល្បងក្នុង `DEMO.md`។
+5. បើក `http://localhost:5176` ហើយចូលដោយគណនីសាកល្បងក្នុង `DEMO.md`។
 
 ## ឃ.3 ពាក្យបញ្ជាប្រចាំថ្ងៃ
 

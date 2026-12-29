@@ -30,8 +30,8 @@ DB_PORT=3306
 DB_DATABASE=rtr_room
 DB_USERNAME=rtr_user
 DB_PASSWORD=secret
-FRONTEND_URL=http://127.0.0.1:5176
-SANCTUM_STATEFUL_DOMAINS=127.0.0.1:5176
+FRONTEND_URL=http://localhost:5176
+SANCTUM_STATEFUL_DOMAINS=localhost:5176
 SESSION_DOMAIN=null
 SESSION_COOKIE=cadt_demo_session
 APP_TIMEZONE=Asia/Phnom_Penh
@@ -50,7 +50,7 @@ docker compose exec laravel php artisan storage:link
 docker compose exec laravel php artisan rtr:demo
 ```
 
-Open http://127.0.0.1:5176 and log in (password `Demo1234`):
+Open http://localhost:5176 and log in (password `Demo1234`):
 
 | Role   | Phone     |
 |--------|-----------|

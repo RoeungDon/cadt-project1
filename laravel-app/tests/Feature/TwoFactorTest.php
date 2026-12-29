@@ -17,7 +17,7 @@ class TwoFactorTest extends TestCase
 
     private function fromApp(): static
     {
-        return $this->withHeaders(['Origin' => 'http://127.0.0.1:5176', 'Referer' => 'http://127.0.0.1:5176/']);
+        return $this->withHeaders(['Origin' => 'http://localhost:5176', 'Referer' => 'http://localhost:5176/']);
     }
 
     // Turn two-step login on for this user and return [secret, recovery codes]

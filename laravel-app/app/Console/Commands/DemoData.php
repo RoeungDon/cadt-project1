@@ -61,7 +61,7 @@ class DemoData extends Command
         $this->info('Demo data is ready. Logins (password ' . self::PASSWORD . '):');
         $this->table(['Role', 'Phone'], [['owner', '010000001'], ['staff', '010000002'], ['viewer', '010000003']]);
         $this->line('Tenant portal (open the link, then type the phone):');
-        $app = rtrim(array_values(config('cors.allowed_origins', []))[0] ?? 'http://127.0.0.1:5176', '/');
+        $app = rtrim(array_values(config('cors.allowed_origins', []))[0] ?? 'http://localhost:5176', '/');
         foreach ($cards as $room => [$phone, $token]) {
             $this->line("  {$room}  {$phone}  {$app}/qr#{$token}");
         }
