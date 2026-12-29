@@ -4,10 +4,10 @@ cadt-project1 ជាច្បាប់ចម្លងសាកល្បងរប
 
 | Container | តួនាទី | Port |
 | --- | --- | --- |
-| `cadt_laravel` | API Laravel 13 (PHP) ច្បាប់គណនី វិក្កយបត្រ សុវត្ថិភាព | 127.0.0.1:8000 |
-| `cadt_vuejs` | ផ្ទាំងអេក្រង់ Vue 3 + AdminLTE | 127.0.0.1:5173 |
-| `cadt_mysql` | Database MySQL 8 (volume `mysql_data`) | 127.0.0.1:3307 |
-| `cadt_phpmyadmin` | មើល database (បើកតែពេលត្រូវការ) | 127.0.0.1:8080 |
+| `cadt_laravel` | API Laravel 13 (PHP) ច្បាប់គណនី វិក្កយបត្រ សុវត្ថិភាព | 127.0.0.1:8006 |
+| `cadt_vuejs` | ផ្ទាំងអេក្រង់ Vue 3 + AdminLTE | 127.0.0.1:5176 |
+| `cadt_mysql` | Database MySQL 8 (volume `mysql_data`) | 127.0.0.1:3316 |
+| `cadt_phpmyadmin` | មើល database (បើកតែពេលត្រូវការ) | 127.0.0.1:8086 |
 
 | ថត / ឯកសារ | អ្វី | ទៅ GitHub? |
 | --- | --- | --- |
@@ -42,7 +42,7 @@ docker compose exec laravel php artisan storage:link
 docker compose exec laravel php artisan rtr:demo
 ```
 
-5. បើក `http://localhost:5173` ហើយចូលដោយគណនីសាកល្បងក្នុង `DEMO.md`។
+5. បើក `http://127.0.0.1:5176` ហើយចូលដោយគណនីសាកល្បងក្នុង `DEMO.md`។
 
 ## ឃ.3 ពាក្យបញ្ជាប្រចាំថ្ងៃ
 

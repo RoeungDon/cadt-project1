@@ -8,11 +8,11 @@ Browser ទាញផ្ទាំង Vue ហើយផ្ទាំងហៅ API La
 flowchart LR
   B["១ · Browser<br/>ម្ចាស់ផ្ទះ · បុគ្គលិក · អ្នកមើល · Portal អ្នកជួល"]
   subgraph PC["កុំព្យូទ័រ · Docker · 127.0.0.1"]
-    VUE["cadt_vuejs<br/>Vue 3 + AdminLTE :5173"]
-    API["cadt_laravel<br/>API Laravel 13 · Sanctum :8000"]
-    DB[("cadt_mysql<br/>MySQL 8 :3307")]
+    VUE["cadt_vuejs<br/>Vue 3 + AdminLTE :5176"]
+    API["cadt_laravel<br/>API Laravel 13 · Sanctum :8006"]
+    DB[("cadt_mysql<br/>MySQL 8 :3316")]
     ST[("storage/app/private<br/>រូប · ឯកសារ")]
-    PMA["cadt_phpmyadmin :8080"]
+    PMA["cadt_phpmyadmin :8086"]
   end
   B -- "① ទាញផ្ទាំង" --> VUE
   B -- "② /api + token" --> API
@@ -23,10 +23,10 @@ flowchart LR
 
 | Container | Image | Port |
 | --- | --- | --- |
-| `cadt_mysql` | `mysql:8.0` + volume `mysql_data` | 127.0.0.1:3307 |
-| `cadt_laravel` | `docker/laravel` (PHP 8.3 + Composer + GD) | 127.0.0.1:8000 |
-| `cadt_vuejs` | `docker/vuejs` (Node 22) | 127.0.0.1:5173 |
-| `cadt_phpmyadmin` | `phpmyadmin` | 127.0.0.1:8080 |
+| `cadt_mysql` | `mysql:8.0` + volume `mysql_data` | 127.0.0.1:3316 |
+| `cadt_laravel` | `docker/laravel` (PHP 8.3 + Composer + GD) | 127.0.0.1:8006 |
+| `cadt_vuejs` | `docker/vuejs` (Node 22) | 127.0.0.1:5176 |
+| `cadt_phpmyadmin` | `phpmyadmin` | 127.0.0.1:8086 |
 
 ## ស្រទាប់កូដ Laravel (តាមលំដាប់សំណើ)
 

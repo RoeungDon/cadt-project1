@@ -8,7 +8,7 @@ return [
     'allowed_methods' => ['*'],
 
     // Only the Vue app may call the API with the login cookie
-    'allowed_origins' => array_filter(explode(',', env('FRONTEND_URL', 'http://localhost:5173'))),
+    'allowed_origins' => array_filter(explode(',', env('FRONTEND_URL', 'http://127.0.0.1:5176'))),
 
     'allowed_origins_patterns' => [],
 

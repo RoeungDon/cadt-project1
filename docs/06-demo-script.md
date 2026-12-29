@@ -1,6 +1,6 @@
 # ៦. ស្គ្រីបបង្ហាញ ១០ នាទី
 
-រៀបចំមុនថ្នាក់៖ `docker compose up -d` → `docker compose exec laravel php artisan rtr:demo --fresh` → បើក `http://localhost:5173`។ រក្សាទុកតំណ portal ពីរ (`/qr#…`) ដែល `rtr:demo` បោះពុម្ព។
+រៀបចំមុនថ្នាក់៖ `docker compose up -d` → `docker compose exec laravel php artisan rtr:demo --fresh` → បើក `http://127.0.0.1:5176`។ រក្សាទុកតំណ portal ពីរ (`/qr#…`) ដែល `rtr:demo` បោះពុម្ព។
 
 | លំដាប់ | នាទី | តួអង្គ | បង្ហាញអ្វី | ចុចនៅណា |
 | --- | --- | --- | --- | --- |

@@ -8,7 +8,7 @@ const http = axios.create({
   withXSRFToken: true,
 })
 
-// "http://localhost:8000/api" → "http://localhost:8000"
+// "http://127.0.0.1:8006/api" → "http://127.0.0.1:8006"
 const apiRoot = import.meta.env.VITE_API_URL.replace(/\/api\/?$/, '')
 
 // Gives the browser a fresh XSRF-TOKEN cookie (needed before logging in)
